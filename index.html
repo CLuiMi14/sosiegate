@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sosiégate</title>
+<meta name="description" content="Sosiégate: sonidos de relajación, respiración, meditación, elongación y frases de ánimo. Funciona sin internet.">
+<meta name="theme-color" content="#dce8d9">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root,[data-theme=salvia]{--b1:#f1f5ee;--b2:#dce8d9;--card:rgba(255,255,255,.7);--line:rgba(55,95,75,.22);--ac:#3f7a62;--acx:#fff;--warm:#7a6030;--tx:#24403a;--mut:#58736a;--inp:rgba(255,255,255,.9);--box:#f6f9f4;--onbg:rgba(63,122,98,.16);--c1:#e8f4ec;--c2:#8fc4a8;--ctx:#1f4a3a}
+[data-theme=arena]{--b1:#faf5ec;--b2:#eee2cf;--card:rgba(255,255,255,.65);--line:rgba(120,90,60,.22);--ac:#966a4a;--acx:#fff;--warm:#7a5a3a;--tx:#4a3b30;--mut:#7a6a5c;--inp:rgba(255,255,255,.9);--box:#fbf7f0;--onbg:rgba(150,106,74,.15);--c1:#fbeedd;--c2:#d9b48f;--ctx:#5a3d27}
+[data-theme=niebla]{--b1:#edf3f8;--b2:#d9e6ef;--card:rgba(255,255,255,.7);--line:rgba(60,100,135,.22);--ac:#3d6c92;--acx:#fff;--warm:#6a5a3a;--tx:#22384a;--mut:#566f84;--inp:rgba(255,255,255,.9);--box:#f4f8fb;--onbg:rgba(61,108,146,.15);--c1:#e6f1fa;--c2:#92b9d6;--ctx:#1d3b52}
+html,body{margin:0;background:linear-gradient(160deg,var(--b1),var(--b2));background-attachment:fixed;min-height:100%;color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app{max-width:520px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 14px 30px;min-height:100vh}
+header{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+header h1{flex:1;font-size:22px;margin:0;font-weight:600;letter-spacing:.5px}
+.ib{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--tx);font-weight:700;font-size:16px}
+.back{display:none;border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:12px;padding:8px 12px;font-size:15px}
+.hello{color:var(--mut);margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.sq{aspect-ratio:1;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--tx);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:14px;padding:4px}
+.sq .e{font-size:34px}
+.sq:active{transform:scale(.96)}
+.sq.on{background:var(--onbg);border-color:var(--ac)}
+.view{display:none}.view.act{display:block}
+h2{font-size:18px;margin:4px 0 10px;font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;margin-bottom:12px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:transparent;color:var(--tx);border-radius:999px;padding:7px 13px;font-size:14px}
+.chip.on{background:var(--ac);color:var(--acx);border-color:var(--ac);font-weight:600}
+.btn{background:var(--ac);color:var(--acx);border:0;border-radius:14px;padding:12px 18px;font-size:16px;font-weight:700}
+.btn.sec{background:transparent;color:var(--tx);border:1px solid var(--line);font-weight:500}
+.btn.w{width:100%}
+.btn:disabled{opacity:.5}
+.mut{color:var(--mut);font-size:13px}
+input[type=range]{flex:1;accent-color:var(--ac);min-width:80px}
+input[type=number],input[type=text],textarea,select{background:var(--inp);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:8px;font-size:15px;width:100%;font-family:inherit}
+.srow{display:flex;align-items:center;gap:10px;padding:6px 0}
+.srow .sq{width:62px;aspect-ratio:1;border-radius:16px;flex:none;font-size:11px;gap:0}
+.srow .sq .e{font-size:26px}
+.big{font-size:54px;text-align:center;font-variant-numeric:tabular-nums;margin:8px 0}
+.circ{width:210px;height:210px;border-radius:50%;margin:16px auto;background:radial-gradient(circle at 40% 35%,var(--c1),var(--c2));display:flex;align-items:center;justify-content:center;color:var(--ctx);font-weight:700;font-size:20px;transition:transform 4s ease-in-out;transform:scale(.55)}
+.phrase{font-size:21px;line-height:1.35;text-align:center;padding:26px 12px;font-family:Georgia,serif;color:var(--warm)}
+.bars{display:flex;gap:8px;align-items:flex-end;height:110px}
+.bars div{flex:1;text-align:center;font-size:11px;color:var(--mut)}
+.bars i{display:block;background:var(--ac);border-radius:6px 6px 0 0;min-height:3px;margin-bottom:3px}
+.stat{flex:1;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 6px}
+.stat b{display:block;font-size:26px;color:var(--warm)}
+.prog{height:8px;border-radius:6px;background:var(--line);overflow:hidden;margin:8px 0}
+.prog i{display:block;height:100%;background:var(--ac);width:0;transition:width .3s}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:18px;z-index:9}
+.modal.act{display:flex}
+.modal .box{background:var(--box);border:1px solid var(--line);border-radius:18px;padding:16px;max-width:440px;width:100%;max-height:85vh;overflow:auto}
+.modal li{margin-bottom:6px}
+.x{background:none;border:0;color:#b25a5a;font-size:18px;padding:4px 8px}
+.note{border-left:3px solid var(--warm);padding:6px 10px;color:var(--mut);font-size:13px;margin:8px 0}
+.mini{display:flex;gap:6px;margin-top:6px}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#24403a;color:#fff;border-radius:14px;padding:10px 14px;display:none;align-items:center;gap:12px;z-index:10;max-width:92vw}
+.toast.act{display:flex}
+.toast button{background:none;border:0;color:#bfe6d4;font-weight:700;font-size:15px}
+.warn{background:rgba(220,160,60,.18);border-color:rgba(160,110,30,.5)}
+</style>
+</head>
+<body>
+<div class="app">
+ <header>
+  <button class="back" id="back">← Inicio</button>
+  <h1 id="ttl">Sosiégate</h1>
+  <button class="ib" id="info" aria-label="Cómo funciona">i</button>
+ </header>
+
+ <section class="view act" id="v-home">
+  <p class="hello" id="hello">Un respiro. ¿Qué necesitas ahora?</p>
+  <div class="grid">
+   <button class="sq" data-go="sonidos"><span class="e">🌧️</span>Sonidos</button>
+   <button class="sq" data-go="respirar"><span class="e">🫁</span>Respirar</button>
+   <button class="sq" data-go="meditar"><span class="e">🧘</span>Meditar</button>
+   <button class="sq" data-go="elongar"><span class="e">🤸</span>Elongar</button>
+   <button class="sq" data-go="frases"><span class="e">💬</span>Frases</button>
+   <button class="sq" data-go="progreso"><span class="e">📈</span>Mi progreso</button>
+  </div>
+  <div class="card" style="margin-top:14px">
+   <div class="row"><b>🔥 Racha: <span id="h-racha">0</span> días</b><span class="mut" id="h-min"></span></div>
+   <div class="mut" id="h-play"></div>
+  </div>
+  <div class="card warn" id="h-bk" style="display:none">
+   <div>Hace más de 7 días que no haces un respaldo.</div>
+   <button class="btn sec" id="h-bkgo" style="margin-top:8px">Ir a respaldar</button>
+  </div>
+  <div class="card"><div class="row"><span class="mut">Color:</span><button class="chip" data-th="salvia">Salvia</button><button class="chip" data-th="arena">Arena</button><button class="chip" data-th="niebla">Niebla</button></div></div>
+  <p class="mut">Aviso: esta app es de relajación y bienestar general; no reemplaza atención médica ni psicológica.</p>
+ </section>
+
+ <section class="view" id="v-sonidos">
+  <h2>Sonidos</h2>
+  <div class="card">
+   <div class="mut">Mezclas rápidas</div>
+   <div class="row" id="mixes" style="margin-top:6px"></div>
+   <button class="btn sec" id="mixsave" style="margin-top:8px">Guardar mi mezcla actual</button>
+  </div>
+  <div class="card" id="slist"></div>
+  <div class="card">
+   <div class="mut">Mis audios (música o sonidos propios; quedan guardados en este teléfono)</div>
+   <input type="file" id="file" accept="audio/*" multiple style="margin-top:6px;color:var(--mut)">
+   <div id="mine"></div>
+  </div>
+  <div class="card">
+   <div class="row"><span>Apagar en:</span>
+    <button class="chip on" data-t="0">Nunca</button><button class="chip" data-t="15">15 min</button><button class="chip" data-t="30">30 min</button><button class="chip" data-t="60">1 h</button>
+   </div>
+   <div class="mut" id="tleft" style="margin-top:6px"></div>
+   <div class="row" style="margin-top:8px"><span>Volumen general</span><input type="range" id="master" min="0" max="100" value="70"></div>
+  </div>
+  <button class="btn w" id="stopall">Detener todo</button>
+  <div class="note">Los sonidos se reproducen como audio normal, así que deberían seguir con la pantalla apagada. Si se cortan en tu teléfono, avísame.</div>
+ </section>
+
+ <section class="view" id="v-respirar">
+  <h2>Respirar</h2>
+  <div class="card"><b>Cómo se usa</b><div class="mut">Inhala cuando suene la campana aguda. Exhala cuando suene la campana grave. Con la pantalla apagada, solo escuchas.</div></div>
+  <div class="row" id="pats"></div>
+  <div class="circ" id="circ"><span id="cphase">Listo</span></div>
+  <div class="big" id="ccount">–</div>
+  <div class="card">
+   <div class="mut">Ritmo editable (segundos): inhalar · retener · exhalar · retener</div>
+   <div class="row" style="flex-wrap:nowrap;margin-top:6px">
+    <input type="number" id="p0" min="0" max="20"><input type="number" id="p1" min="0" max="20"><input type="number" id="p2" min="0" max="20"><input type="number" id="p3" min="0" max="20">
+   </div>
+   <div class="row" style="margin-top:8px"><span>Guía:</span><button class="chip on" data-g="campana">Solo campanas</button><button class="chip" data-g="voz">Voz guiada</button><button class="chip" data-g="ambas">Ambas</button></div>
+   <div class="mut" style="margin-top:4px">La voz depende del teléfono y solo suena con la pantalla encendida.</div>
+  </div>
+  <div class="row"><button class="btn" id="bstart" style="flex:1">Comenzar</button></div>
+ </section>
+
+ <section class="view" id="v-meditar">
+  <h2>Meditar</h2>
+  <div class="card">
+   <div class="row" id="mdur"></div>
+   <div class="row" style="margin-top:8px"><span>Otro (min)</span><input type="number" id="mcustom" min="1" max="120" style="width:90px"></div>
+   <div class="row" style="margin-top:8px"><label><input type="checkbox" id="mbg"> Con mi mezcla de Sonidos de fondo</label></div>
+  </div>
+  <div class="big" id="mtime">10:00</div>
+  <div class="prog"><i id="mprog"></i></div>
+  <button class="btn w" id="mstart">Comenzar (campana al inicio y al final)</button>
+ </section>
+
+ <section class="view" id="v-elongar">
+  <h2>Elongar</h2>
+  <div class="row" id="rts"></div>
+  <div class="card" id="rview"></div>
+  <div class="card" id="runner" style="display:none">
+   <div class="mut" id="rstep"></div>
+   <div class="phrase" style="font-size:19px;padding:12px 4px" id="rtext"></div>
+   <div class="big" id="rtime">30</div>
+   <div class="prog"><i id="rprog"></i></div>
+   <div class="row"><button class="btn sec" id="rpause" style="flex:1">Pausa</button><button class="btn" id="rnext" style="flex:1">Siguiente</button><button class="btn sec" id="rstop">✕</button></div>
+  </div>
+  <button class="btn w" id="rstart">Comenzar rutina</button>
+  <div class="note">Elonga suave, sin dolor ni rebote. Ante lesiones o dudas, consulta a un profesional de salud.</div>
+ </section>
+
+ <section class="view" id="v-frases">
+  <h2>Frases</h2>
+  <div class="row" id="fcats"></div>
+  <div class="card"><div class="phrase" id="ftext"></div><div class="mut" style="text-align:center" id="fsrc"></div></div>
+  <div class="row"><button class="btn" id="fnext" style="flex:1">Otra frase</button><button class="btn sec" id="ffav">♡ Guardar</button></div>
+  <div class="card" style="margin-top:12px">
+   <div class="mut">Agregar mi propia frase</div>
+   <textarea id="fnew" rows="2" placeholder="Escribe aquí…"></textarea>
+   <button class="btn sec" id="fadd" style="margin-top:6px">Agregar</button>
+  </div>
+  <div class="card"><div class="mut">Mis frases</div><div id="myph"></div></div>
+  <div class="card"><div class="mut">Mis favoritas</div><div id="favs"></div></div>
+ </section>
+
+ <section class="view" id="v-progreso">
+  <h2>Mi progreso</h2>
+  <div class="row" style="flex-wrap:nowrap">
+   <div class="stat"><b id="s-racha">0</b>días de racha</div>
+   <div class="stat"><b id="s-tot">0</b>min totales</div>
+   <div class="stat"><b id="s-hoy">0</b>min hoy</div>
+  </div>
+  <div class="card" style="margin-top:12px"><div class="mut" style="margin-bottom:8px">Últimos 7 días (min)</div><div class="bars" id="bars"></div></div>
+  <div class="card"><div class="mut">Por actividad</div><div id="bymod"></div></div>
+  <div class="row"><label class="mut">Meta diaria (min)</label><input type="number" id="goal" min="1" max="240" style="width:90px"></div>
+  <div class="card" style="margin-top:12px">
+   <b>Respaldo</b>
+   <div class="mut" id="bkinfo"></div>
+   <div class="row" style="margin-top:8px"><button class="btn" id="bkexp">Guardar respaldo</button><button class="btn sec" id="bkimp">Restaurar</button></div>
+   <input type="file" id="bkfile" accept="application/json,.json" style="display:none">
+   <div class="mut" style="margin-top:6px">Incluye progreso, frases, rutinas, mezclas y ajustes. No incluye tus audios propios.</div>
+  </div>
+  <button class="btn sec w" id="reset">Borrar mi progreso</button>
+ </section>
+</div>
+
+<div class="modal" id="mod"><div class="box" id="modbox"></div></div>
+<div class="toast" id="toast"><span id="toastt"></span><button id="toastu">Deshacer</button></div>
+
+<script>
+'use strict';
+/* ===== Datos ===== */
+const KEY='sosiegate_v1';
+const DEF={v:1,theme:'salvia',log:[],favs:[],phrases:[],goal:10,routines:null,pat:0,pats:null,guide:'campana',mixes:[],lastBackup:0,mdur:10,vols:{},master:70};
+let S=Object.assign({},DEF);
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign({},DEF,JSON.parse(r))}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const dkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>dkey(new Date());
+function addMin(mod,min){if(min<0.05)return;S.log.push({d:today(),m:mod,min:Math.round(min*10)/10});save();home()}
+const minsOn=d=>S.log.filter(x=>x.d===d).reduce((a,x)=>a+x.min,0);
+function racha(){let n=0;const d=new Date();if(minsOn(today())===0)d.setDate(d.getDate()-1);while(minsOn(dkey(d))>0){n++;d.setDate(d.getDate()-1)}return n}
+
+/* ===== Navegación, mensajes ===== */
+const titles={sonidos:'Sonidos',respirar:'Respirar',meditar:'Meditar',elongar:'Elongar',frases:'Frases',progreso:'Mi progreso'};
+const infos={
+ home:'<li>Elige una actividad. Todo funciona sin internet.</li><li>Tu racha cuenta los días con al menos un minuto de uso.</li><li>Los datos quedan solo en este teléfono: haz respaldos.</li>',
+ sonidos:'<li>Toca un sonido para activarlo y mueve su barra de volumen.</li><li>Puedes mezclar varios y guardar tu mezcla.</li><li>Sube tus audios: quedan guardados en el teléfono.</li><li>El temporizador apaga todo bajando el volumen.</li>',
+ respirar:'<li>Campana aguda: inhala. Campana grave: exhala.</li><li>Cambia los segundos de cada fase si quieres.</li><li>La voz guiada usa la voz del teléfono.</li>',
+ meditar:'<li>Elige los minutos. Una campana marca el inicio y otra el final.</li><li>Puedes dejar tus sonidos de fondo.</li>',
+ elongar:'<li>Elige una rutina y pulsa Comenzar.</li><li>Con Editar puedes cambiar pasos, tiempos y crear rutinas.</li>',
+ frases:'<li>Pulsa Otra frase. Guarda tus favoritas con ♡.</li><li>Agrega y borra tus propias frases.</li>',
+ progreso:'<li>Minutos por día y actividad, y tu racha.</li><li>Guardar respaldo descarga un archivo; Restaurar lo recupera.</li>'};
+let cur='home';
+function go(v){cur=v;document.querySelectorAll('.view').forEach(x=>x.classList.remove('act'));$('v-'+v).classList.add('act');$('back').style.display=v==='home'?'none':'block';$('ttl').textContent=v==='home'?'Sosiégate':titles[v];if(v==='progreso')renderProg();window.scrollTo(0,0)}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+$('back').onclick=()=>{stopBreath();stopMed();stopRun();go('home')};
+function modal(html){$('modbox').innerHTML=html+'<button class="btn w" style="margin-top:10px" id="modok">Aceptar</button>';$('mod').classList.add('act');$('modok').onclick=closeModal}
+function closeModal(){$('mod').classList.remove('act')}
+$('mod').onclick=e=>{if(e.target===$('mod'))closeModal()};
+function ask(title,body,okText,fn){$('modbox').innerHTML=`<h2>${title}</h2><div>${body}</div><div class="row" style="margin-top:12px"><button class="btn sec" id="mc" style="flex:1">Cancelar</button><button class="btn" id="mo" style="flex:1">${okText}</button></div>`;$('mod').classList.add('act');$('mc').onclick=closeModal;$('mo').onclick=()=>{closeModal();fn()}}
+function askText(title,ph,fn){$('modbox').innerHTML=`<h2>${title}</h2><input type="text" id="mt" placeholder="${ph}" maxlength="40"><div class="row" style="margin-top:12px"><button class="btn sec" id="mc" style="flex:1">Cancelar</button><button class="btn" id="mo" style="flex:1">Aceptar</button></div>`;$('mod').classList.add('act');$('mc').onclick=closeModal;$('mo').onclick=()=>{const v=$('mt').value.trim();if(v){closeModal();fn(v)}};setTimeout(()=>$('mt').focus(),50)}
+$('info').onclick=()=>modal('<h2>Cómo funciona</h2><ul>'+infos[cur]+'</ul>');
+let toastTimer=null,undoFn=null;
+function toast(t,undo){$('toastt').textContent=t;undoFn=undo;$('toastu').style.display=undo?'block':'none';$('toast').classList.add('act');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('act'),6000)}
+$('toastu').onclick=()=>{if(undoFn)undoFn();$('toast').classList.remove('act')};
+function setTheme(t){S.theme=t;document.documentElement.dataset.theme=t;document.querySelectorAll('[data-th]').forEach(b=>b.classList.toggle('on',b.dataset.th===t));const m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(document.documentElement).getPropertyValue('--b2').trim();save()}
+document.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>setTheme(b.dataset.th));
+
+function home(){
+ $('h-racha').textContent=racha();$('h-min').textContent='Hoy: '+Math.round(minsOn(today()))+' / '+S.goal+' min';
+ const h=new Date().getHours();$('hello').textContent=(h<12?'Buenos días. ':h<20?'Buenas tardes. ':'Buenas noches. ')+'Un respiro. ¿Qué necesitas ahora?';
+ const on=Object.keys(live).map(k=>nameOf(k));$('h-play').textContent=on.length?'Sonando: '+on.join(', '):'';
+ const hasData=S.log.length||S.phrases.length||S.mixes.length;
+ $('h-bk').style.display=(hasData&&Date.now()-S.lastBackup>7*864e5)?'block':'none'}
+$('h-bkgo').onclick=()=>go('progreso');
+
+/* ===== WAV y generación de sonidos (bucles de 24 s) ===== */
+const SR=22050,LOOP=24,FADE=1;
+function wavBlob(f32,sr){const n=f32.length,b=new ArrayBuffer(44+n*2),v=new DataView(b);const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+ w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+ for(let i=0;i<n;i++){const s=Math.max(-1,Math.min(1,f32[i]));v.setInt16(44+i*2,s<0?s*32768:s*32767,true)}
+ return new Blob([b],{type:'audio/wav'})}
+function noiseBuf(c,kind,len){const b=c.createBuffer(1,len,c.sampleRate),d=b.getChannelData(0);let l=0,b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
+ for(let i=0;i<len;i++){const w=Math.random()*2-1;
+  if(kind==='white')d[i]=w*.5;
+  else if(kind==='brown'){l=(l+.02*w)/1.02;d[i]=l*3.5}
+  else{b0=.99886*b0+w*.0555179;b1=.99332*b1+w*.0750759;b2=.969*b2+w*.153852;b3=.8665*b3+w*.3104856;b4=.55*b4+w*.5329522;b5=-.7616*b5-w*.016898;d[i]=(b0+b1+b2+b3+b4+b5+b6+w*.5362)*.11;b6=w*.115926}}
+ return b}
+const G={
+ src(c,kind){const s=c.createBufferSource();s.buffer=noiseBuf(c,kind,c.length);s.start();return s},
+ lfo(c,f,depth,target){const o=c.createOscillator(),g=c.createGain();o.frequency.value=f;g.gain.value=depth;o.connect(g);g.connect(target);o.start();return o},
+ filt(c,type,f,q){const x=c.createBiquadFilter();x.type=type;x.frequency.value=f;if(q)x.Q.value=q;return x}};
+const SND=[
+ {id:'lluvia',n:'Lluvia',e:'🌧️',make(c,out){const n=G.src(c,'pink'),h=G.filt(c,'highpass',600),l=G.filt(c,'lowpass',9000),g=c.createGain();g.gain.value=.9;n.connect(h);h.connect(l);l.connect(g);g.connect(out);
+  const n2=G.src(c,'white'),b=G.filt(c,'bandpass',4500,.7),g2=c.createGain();g2.gain.value=.12;n2.connect(b);b.connect(g2);g2.connect(out)}},
+ {id:'ruido',n:'Ruido blanco',e:'⚪',make(c,out){const n=G.src(c,'white'),g=c.createGain();g.gain.value=.35;n.connect(g);g.connect(out)}},
+ {id:'olas',n:'Olas',e:'🌊',make(c,out){const n=G.src(c,'brown'),l=G.filt(c,'lowpass',900),g=c.createGain();g.gain.value=.5;n.connect(l);l.connect(g);g.connect(out);G.lfo(c,2/24,.4,g.gain);
+  const n2=G.src(c,'pink'),h=G.filt(c,'highpass',1500),g2=c.createGain();g2.gain.value=.05;n2.connect(h);h.connect(g2);g2.connect(out);G.lfo(c,2/24,.05,g2.gain)}},
+ {id:'rio',n:'Río',e:'🏞️',make(c,out){const n=G.src(c,'pink'),b=G.filt(c,'bandpass',900,.6),g=c.createGain();g.gain.value=.7;n.connect(b);b.connect(g);g.connect(out);G.lfo(c,17/24,120,b.frequency);G.lfo(c,46/24,200,b.frequency);G.lfo(c,8/24,.15,g.gain)}},
+ {id:'viento',n:'Viento',e:'🍃',make(c,out){const n=G.src(c,'brown'),b=G.filt(c,'bandpass',500,.8),g=c.createGain();g.gain.value=.6;n.connect(b);b.connect(g);g.connect(out);G.lfo(c,3/24,300,b.frequency);G.lfo(c,2/24,.3,g.gain)}},
+ {id:'grillos',n:'Grillos',e:'🦗',make(c,out){[4200,4500,3900].forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=f;g.gain.value=0;o.connect(g);g.connect(out);o.start();
+   let t=Math.random()*1.5;while(t<LOOP+FADE+.5){const k=2+Math.floor(Math.random()*3);for(let j=0;j<k;j++){g.gain.setTargetAtTime(.05,t+j*.07,.004);g.gain.setTargetAtTime(0,t+j*.07+.03,.004)}t+=.9+Math.random()*1.4+i*.3}})}},
+ {id:'cuenco',n:'Tono grave',e:'🔔',make(c,out){[130.8,196,261.6].forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=f;g.gain.value=.12;o.connect(g);g.connect(out);o.start();G.lfo(c,(1+i)/24,.06,g.gain)})}},
+ {id:'_silencio',n:'Silencio',e:'',hidden:true,make(c,out){const n=G.src(c,'white'),g=c.createGain();g.gain.value=.0015;n.connect(g);g.connect(out)}}
+];
+const nameOf=id=>(SND.find(s=>s.id===id)||{}).n||(own[id]?own[id].name:'Mi audio');
+const urls={};
+async function renderSound(id){
+ const s=SND.find(x=>x.id===id),N=SR*LOOP,F=SR*FADE;
+ const c=new OfflineAudioContext(1,N+F,SR);const out=c.createGain();out.connect(c.destination);s.make(c,out);
+ const buf=await c.startRendering(),x=buf.getChannelData(0),y=new Float32Array(N);
+ let pk=0;for(let i=0;i<N;i++){y[i]=x[i];}
+ for(let i=0;i<F;i++){const w=i/F;y[i]=x[i]*w+x[N+i]*(1-w)}
+ for(let i=0;i<N;i++){const a=Math.abs(y[i]);if(a>pk)pk=a}
+ if(id!=='_silencio'&&pk>0){const k=.85/pk;for(let i=0;i<N;i++)y[i]*=k}
+ return URL.createObjectURL(wavBlob(y,SR))}
+function bellWav(base,dur){const n=Math.floor(SR*dur),y=new Float32Array(n);[[1,.5],[2.76,.25],[5.4,.12]].forEach(([m,a])=>{const f=base*m;for(let i=0;i<n;i++){const t=i/SR;y[i]+=a*Math.sin(2*Math.PI*f*t)*Math.exp(-t*(1.3+m*.5))*Math.min(1,t*200)}});
+ let pk=0;for(let i=0;i<n;i++)pk=Math.max(pk,Math.abs(y[i]));for(let i=0;i<n;i++)y[i]*=.9/pk;return URL.createObjectURL(wavBlob(y,SR))}
+let bells=null;
+function initBells(){if(!bells)bells={hi:bellWav(392,3.5),lo:bellWav(196,4),med:bellWav(220,6)}}
+function ring(k){initBells();const a=new Audio(bells[k]);a.volume=Math.max(.15,S.master/100);a.play().catch(()=>{})}
+
+/* ===== Reproducción (audio normal: sigue con pantalla apagada) ===== */
+const live={};const own={};let tmr=null,tEnd=0;
+const mv=()=>S.master/100;
+function fadeTo(a,target,ms,done){const from=a.volume,t0=performance.now();const iv=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/ms);a.volume=Math.max(0,Math.min(1,from+(target-from)*k));if(k>=1){clearInterval(iv);if(done)done()}},40)}
+async function startSnd(id){
+ if(live[id])return;
+ let url;if(own[id])url=own[id].url;else{if(!urls[id])urls[id]=await renderSound(id);url=urls[id]}
+ if(live[id])return;
+ const a=new Audio(url);a.loop=true;a.volume=0;a.addEventListener('timeupdate',tick);
+ try{await a.play()}catch(e){toast('El navegador bloqueó el sonido. Toca de nuevo.');return}
+ const v=S.vols[id]??.6;live[id]={a,v,t0:Date.now()};fadeTo(a,v*mv(),700);mediaSess();home()}
+function stopSnd(id,quiet){const l=live[id];if(!l)return;delete live[id];if(id!=='_silencio')addMin('sonidos',(Date.now()-l.t0)/60000);
+ fadeTo(l.a,0,500,()=>{l.a.pause();l.a.removeAttribute('src');l.a.load()});if(!quiet){home()}}
+function setVol(id,v){S.vols[id]=v;save();if(live[id]){live[id].v=v;live[id].a.volume=v*mv()}}
+function mediaSess(){try{if('mediaSession' in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:'Sosiégate',artist:'Sonidos de relajación',artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]});navigator.mediaSession.setActionHandler('pause',()=>stopAll());navigator.mediaSession.setActionHandler('stop',()=>stopAll())}}catch(e){}}
+function stopAll(){Object.keys(live).forEach(k=>stopSnd(k,true));clearTimer();renderSnd();home()}
+function clearTimer(){tmr=null;tEnd=0;$('tleft').textContent='';document.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x.dataset.t==='0'))}
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-t]').forEach(x=>x.classList.remove('on'));b.classList.add('on');const m=+b.dataset.t;if(!m){tmr=null;tEnd=0;$('tleft').textContent='';return}tmr=m;tEnd=Date.now()+m*60000});
+$('master').value=S.master;
+$('master').oninput=e=>{S.master=+e.target.value;save();Object.values(live).forEach(l=>l.a.volume=l.v*mv())};
+$('stopall').onclick=stopAll;
+
+/* ===== Vista Sonidos ===== */
+const MIX0=[{n:'Lluvia nocturna',s:[['lluvia',.7],['grillos',.35]]},{n:'Orilla del mar',s:[['olas',.8],['viento',.3]]},{n:'Bosque y río',s:[['rio',.6],['grillos',.3],['viento',.2]]},{n:'Foco',s:[['ruido',.35]]}];
+function renderSnd(){
+ const list=SND.filter(s=>!s.hidden);
+ $('slist').innerHTML=list.map(s=>`<div class="srow"><button class="sq ${live[s.id]?'on':''}" data-s="${s.id}"><span class="e">${s.e}</span>${s.n}</button><input type="range" min="5" max="100" value="${Math.round((S.vols[s.id]??.6)*100)}" data-v="${s.id}"></div>`).join('');
+ $('slist').querySelectorAll('[data-s]').forEach(b=>b.onclick=async()=>{const id=b.dataset.s;if(live[id])stopSnd(id);else{b.disabled=true;b.style.opacity=.6;await startSnd(id)}renderSnd()});
+ $('slist').querySelectorAll('[data-v]').forEach(r=>r.oninput=()=>setVol(r.dataset.v,r.value/100));
+ const all=MIX0.map((m,i)=>({m,i,own:false})).concat(S.mixes.map((m,i)=>({m,i,own:true})));
+ $('mixes').innerHTML=all.map(x=>`<span class="row" style="gap:0"><button class="chip" data-m="${x.own?'u':'d'}${x.i}">${esc(x.m.n)}</button>${x.own?`<button class="x" data-md="${x.i}">✕</button>`:''}</span>`).join('');
+ $('mixes').querySelectorAll('[data-m]').forEach(b=>b.onclick=async()=>{const k=b.dataset.m,m=(k[0]==='d'?MIX0:S.mixes)[+k.slice(1)];Object.keys(live).forEach(id=>stopSnd(id,true));for(const [id,v] of m.s){S.vols[id]=v;await startSnd(id)}save();renderSnd()});
+ $('mixes').querySelectorAll('[data-md]').forEach(b=>b.onclick=()=>{const i=+b.dataset.md,m=S.mixes[i];S.mixes.splice(i,1);save();renderSnd();toast('Mezcla borrada',()=>{S.mixes.splice(i,0,m);save();renderSnd()})});
+ renderOwn()}
+$('mixsave').onclick=()=>{const act=Object.keys(live).filter(k=>SND.some(s=>s.id===k&&!s.hidden));if(!act.length){modal('<p>Activa primero algunos sonidos y ajusta sus volúmenes.</p>');return}
+ askText('Nombre de tu mezcla','Ej.: Para dormir',n=>{S.mixes.push({n,s:act.map(k=>[k,live[k].v])});save();renderSnd()})};
+
+/* ===== Mis audios (IndexedDB) ===== */
+const DB=()=>new Promise((res,rej)=>{const r=indexedDB.open('sosiegate',1);r.onupgradeneeded=()=>r.result.createObjectStore('audios',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+async function dbAll(){try{const d=await DB();return await new Promise((res,rej)=>{const q=d.transaction('audios').objectStore('audios').getAll();q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}catch(e){return []}}
+async function dbPut(o){const d=await DB();return new Promise((res,rej)=>{const t=d.transaction('audios','readwrite');t.objectStore('audios').put(o);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
+async function dbDel(id){const d=await DB();return new Promise((res,rej)=>{const t=d.transaction('audios','readwrite');t.objectStore('audios').delete(id);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
+async function loadOwn(){(await dbAll()).forEach(o=>{if(!own[o.id])own[o.id]={name:o.name,url:URL.createObjectURL(o.blob)}});renderOwn()}
+function renderOwn(){const ids=Object.keys(own);$('mine').innerHTML=ids.length?ids.map(id=>`<div class="srow"><button class="sq ${live[id]?'on':''}" data-o="${id}" style="font-size:11px"><span class="e">🎵</span></button><div style="flex:1;min-width:0"><div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(own[id].name)}</div><input type="range" min="5" max="100" value="${Math.round((S.vols[id]??.6)*100)}" data-ov="${id}" style="width:100%"></div><button class="x" data-od="${id}">✕</button></div>`).join(''):'<div class="mut" style="margin-top:6px">Aún no subes audios.</div>';
+ $('mine').querySelectorAll('[data-o]').forEach(b=>b.onclick=async()=>{const id=b.dataset.o;if(live[id])stopSnd(id);else await startSnd(id);renderOwn()});
+ $('mine').querySelectorAll('[data-ov]').forEach(r=>r.oninput=()=>setVol(r.dataset.ov,r.value/100));
+ $('mine').querySelectorAll('[data-od]').forEach(b=>b.onclick=()=>ask('¿Borrar este audio?',esc(own[b.dataset.od].name),'Borrar',async()=>{const id=b.dataset.od;stopSnd(id,true);await dbDel(id);delete own[id];renderOwn()}))}
+$('file').onchange=async e=>{for(const f of e.target.files){if(!f.type.startsWith('audio/')&&!/\.(mp3|wav|ogg|m4a|aac|flac)$/i.test(f.name))continue;const id='o'+Date.now()+Math.floor(Math.random()*999);try{await dbPut({id,name:f.name.replace(/\.[^.]+$/,''),blob:f})}catch(er){modal('<p>No se pudo guardar el audio (sin espacio o sin permiso).</p>');continue}own[id]={name:f.name.replace(/\.[^.]+$/,''),url:URL.createObjectURL(f)}}e.target.value='';renderOwn()};
+
+/* ===== Respirar ===== */
+const PATS0=[{n:'Caja 4-4-4-4',s:[4,4,4,4]},{n:'4-7-8 (dormir)',s:[4,7,8,0]},{n:'Calma 5-5',s:[5,0,5,0]},{n:'Suave 4-6',s:[4,0,6,0]}];
+if(!S.pats)S.pats=PATS0.map(p=>({n:p.n,s:p.s.slice()}));
+let guide=S.guide||'campana',bRun=false,bT0=0,bKey=-1;
+function renderPats(){$('pats').innerHTML=S.pats.map((p,i)=>`<button class="chip ${i===S.pat?'on':''}" data-p="${i}">${esc(p.n)}</button>`).join('');
+ $('pats').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{S.pat=+b.dataset.p;save();setPat();renderPats()})}
+function setPat(){S.pats[S.pat].s.forEach((v,i)=>$('p'+i).value=v)}
+['p0','p1','p2','p3'].forEach((id,i)=>$(id).onchange=()=>{S.pats[S.pat].s[i]=Math.max(0,Math.min(20,+$(id).value||0));if(S.pats[S.pat].s.every(x=>!x))S.pats[S.pat].s=[4,0,6,0];save();setPat()});
+document.querySelectorAll('[data-g]').forEach(b=>{b.classList.toggle('on',b.dataset.g===guide);b.onclick=()=>{guide=b.dataset.g;S.guide=guide;save();document.querySelectorAll('[data-g]').forEach(x=>x.classList.toggle('on',x===b))}});
+const PH=['Inhala','Mantén','Exhala','Mantén'];
+function speak(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='es-CL';u.rate=.8;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function stopBreath(){if(!bRun)return;bRun=false;addMin('respirar',(Date.now()-bT0)/60000);if(live._silencio)stopSnd('_silencio',true);$('bstart').textContent='Comenzar';$('cphase').textContent='Listo';$('ccount').textContent='–';const c=$('circ');c.style.transition='transform 1s';c.style.transform='scale(.55)'}
+$('bstart').onclick=async()=>{if(bRun){stopBreath();return}bRun=true;bT0=Date.now();bKey=-1;$('bstart').textContent='Detener';initBells();if(!Object.keys(live).length)await startSnd('_silencio');tick()};
+function breathTick(now){const s=S.pats[S.pat].s,cyc=s.reduce((a,b)=>a+b,0);if(!cyc)return;const e=(now-bT0)/1000,n=Math.floor(e/cyc);let r=e-n*cyc,i=0;while(i<4&&(r>=s[i]||!s[i])){r-=s[i];i++}if(i>3)i=3;
+ const key=n*10+i;$('ccount').textContent=Math.max(1,Math.ceil(s[i]-r));
+ if(key!==bKey){bKey=key;const c=$('circ');c.style.transition='transform '+s[i]+'s ease-in-out';if(i===0)c.style.transform='scale(1)';if(i===2)c.style.transform='scale(.55)';$('cphase').textContent=PH[i];
+  if(guide!=='voz'&&i%2===0)ring(i===0?'hi':'lo');if(guide!=='campana')speak(PH[i])}}
+
+/* ===== Meditar ===== */
+const MD=[5,10,15,20];let mmin=S.mdur||10,mRun=false,mT0=0,mEnd=0,mBg=false;
+function renderMD(){$('mdur').innerHTML=MD.map(m=>`<button class="chip ${m===mmin?'on':''}" data-d="${m}">${m} min</button>`).join('');$('mdur').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{mmin=+b.dataset.d;S.mdur=mmin;save();$('mcustom').value='';showMT(mmin*60);renderMD()})}
+function showMT(s){s=Math.max(0,Math.ceil(s));$('mtime').textContent=pad(Math.floor(s/60))+':'+pad(s%60)}
+$('mcustom').oninput=()=>{const v=Math.min(120,+$('mcustom').value);if(v>0){mmin=v;S.mdur=v;save();showMT(v*60);renderMD()}};
+function stopMed(){if(!mRun)return;mRun=false;addMin('meditar',(Date.now()-mT0)/60000);$('mstart').textContent='Comenzar (campana al inicio y al final)';showMT(mmin*60);$('mprog').style.width='0';if(live._silencio)stopSnd('_silencio',true);if(mBg){Object.keys(live).forEach(k=>stopSnd(k,true));mBg=false;renderSnd()}}
+$('mstart').onclick=async()=>{if(mRun){stopMed();return}mRun=true;mT0=Date.now();mEnd=mT0+mmin*60000;$('mstart').textContent='Terminar';initBells();ring('med');
+ if($('mbg').checked&&!Object.keys(live).length){mBg=true;for(const [id,v] of MIX0[0].s){S.vols[id]=v*.7;await startSnd(id)}}
+ else if(!Object.keys(live).length)await startSnd('_silencio');tick()};
+function medTick(now){const left=(mEnd-now)/1000;showMT(left);$('mprog').style.width=Math.min(100,100*(now-mT0)/(mEnd-mT0))+'%';if(left<=0){ring('med');stopMed()}}
+
+/* ===== Elongar ===== */
+if(!S.routines)S.routines=[
+ {n:'Cuello y hombros',st:[['Inclina la cabeza a la derecha, hombro relajado',30],['Inclina a la izquierda',30],['Gira los hombros hacia atrás, lento',30],['Lleva el mentón al pecho, suave',30]]},
+ {n:'Espalda',st:[['De pie, estira los brazos al cielo',30],['Gira el tronco a la derecha',30],['Gira el tronco a la izquierda',30],['Inclínate hacia delante, rodillas flexionadas',40]]},
+ {n:'Piernas',st:[['Cuádriceps derecho, apoyado en una pared',30],['Cuádriceps izquierdo',30],['Pantorrilla derecha contra la pared',30],['Pantorrilla izquierda',30]]},
+ {n:'Pausa de oficina',st:[['Muñecas: círculos lentos',30],['Cuello: gira despacio',30],['Espalda: estírate sentado',30],['Respira hondo 3 veces',20]]}];
+let rc=0,rs=0,rEnd=0,rRun=false,rPaused=0,rT0=0,rEdit=false;
+function renderR(){if(rc>=S.routines.length)rc=0;
+ $('rts').innerHTML=S.routines.map((r,i)=>`<button class="chip ${i===rc?'on':''}" data-r="${i}">${esc(r.n)}</button>`).join('')+'<button class="chip" id="radd">＋</button>';
+ $('rts').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{rc=+b.dataset.r;rEdit=false;renderR()});
+ $('radd').onclick=()=>{S.routines.push({n:'Nueva rutina',st:[]});rc=S.routines.length-1;rEdit=true;save();renderR()};
+ const r=S.routines[rc],tot=r.st.reduce((a,x)=>a+x[1],0);
+ $('rview').innerHTML=(rEdit?`<input type="text" id="rname" value="${esc(r.n)}" style="margin-bottom:8px" maxlength="40">`:'')+
+  (r.st.length?r.st.map((x,i)=>`<div class="row" style="padding:4px 0;flex-wrap:nowrap"><span style="flex:1">${i+1}. ${esc(x[0])}</span><span class="mut">${x[1]} s</span>${rEdit?`<button class="x" data-del="${i}">✕</button>`:''}</div>`).join(''):'<div class="mut">Esta rutina no tiene pasos.</div>')+
+  `<div class="mut" style="margin-top:6px">Total: ${Math.round(tot/6)/10} min</div>`+
+  (rEdit?`<div class="mini"><input type="text" id="nt" placeholder="Nuevo paso" maxlength="90"><input type="number" id="ns" value="30" style="width:70px"></div><div class="mini"><button class="btn sec" id="nadd">Agregar paso</button><button class="btn sec" id="rdel">Borrar rutina</button></div>`:'')+
+  `<button class="btn sec" id="redit" style="margin-top:8px">${rEdit?'Listo':'Editar'}</button>`;
+ $('redit').onclick=()=>{if(rEdit&&$('rname'))r.n=$('rname').value.trim()||r.n;rEdit=!rEdit;save();renderR()};
+ if(rEdit){$('rview').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const i=+b.dataset.del,st=r.st[i];r.st.splice(i,1);save();renderR();toast('Paso borrado',()=>{r.st.splice(i,0,st);save();renderR()})});
+  $('nadd').onclick=()=>{if($('nt').value.trim()){r.st.push([$('nt').value.trim(),Math.max(5,Math.min(600,+$('ns').value||30))]);save();renderR()}};
+  $('rdel').onclick=()=>{if(S.routines.length>1){const i=rc,x=r;S.routines.splice(i,1);rc=0;rEdit=false;save();renderR();toast('Rutina borrada',()=>{S.routines.splice(i,0,x);save();renderR()})}}}}
+function showStep(){const r=S.routines[rc];$('rstep').textContent='Paso '+(rs+1)+' de '+r.st.length;$('rtext').textContent=r.st[rs][0];$('rtime').textContent=r.st[rs][1];$('rprog').style.width='0';ring('hi')}
+function stopRun(done){if(!rRun)return;rRun=false;addMin('elongar',(Date.now()-rT0)/60000);if(live._silencio)stopSnd('_silencio',true);$('runner').style.display='none';$('rstart').style.display='block';$('rview').style.display='block';if(done){ring('med');modal('<h2>Rutina completa 🌿</h2><p>Buen trabajo. Respira hondo una vez más.</p>')}}
+$('rstart').onclick=async()=>{const r=S.routines[rc];if(!r.st.length){modal('<p>Agrega al menos un paso (botón Editar).</p>');return}rs=0;rRun=true;rPaused=0;rT0=Date.now();rEnd=rT0+r.st[0][1]*1000;initBells();$('runner').style.display='block';$('rstart').style.display='none';$('rview').style.display='none';$('rpause').textContent='Pausa';showStep();if(!Object.keys(live).length)await startSnd('_silencio')};
+$('rnext').onclick=()=>{if(!rRun)return;rs++;const r=S.routines[rc];if(rs>=r.st.length){stopRun(true);return}rEnd=Date.now()+r.st[rs][1]*1000;rPaused=0;$('rpause').textContent='Pausa';showStep()};
+$('rpause').onclick=()=>{if(!rRun)return;if(rPaused){rEnd+=Date.now()-rPaused;rPaused=0;$('rpause').textContent='Pausa'}else{rPaused=Date.now();$('rpause').textContent='Seguir'}};
+$('rstop').onclick=()=>stopRun();
+function runTick(now){if(rPaused)return;const r=S.routines[rc];let left=(rEnd-now)/1000;$('rtime').textContent=Math.max(0,Math.ceil(left));const dur=r.st[rs][1];$('rprog').style.width=Math.min(100,100*(dur-left)/dur)+'%';
+ if(left<=0){rs++;if(rs>=r.st.length){stopRun(true);return}rEnd+=r.st[rs][1]*1000;showStep()}}
+
+/* ===== Latido general (con audio sonando no se frena en segundo plano) ===== */
+function tick(){const now=Date.now();
+ if(tEnd){const left=tEnd-now;if(left<=0){stopAll()}else{const m=Math.ceil(left/60000);$('tleft').textContent='Se apaga en '+m+' min (baja el volumen al final)';const f=left<20000?left/20000:1;Object.values(live).forEach(l=>l.a.volume=l.v*mv()*f)}}
+ if(bRun)breathTick(now);if(mRun)medTick(now);if(rRun)runTick(now)}
+setInterval(tick,500);
+document.addEventListener('visibilitychange',tick);
+
+/* ===== Frases ===== */
+const FR=[
+ ['calma','Respira. No tienes que resolver todo hoy.','Propia'],
+ ['calma','Lo urgente rara vez es lo importante. Elige una sola cosa y hazla bien.','Propia'],
+ ['calma','Tu mente es como un vaso de agua con barro: déjala quieta y se aclara.','Propia'],
+ ['calma','Está bien ir despacio. Despacio también es avanzar.','Propia'],
+ ['calma','Sufrimos más en la imaginación que en la realidad.','Séneca (traducción libre)'],
+ ['calma','No nos perturban las cosas, sino la opinión que tenemos de ellas.','Epicteto (traducción libre)'],
+ ['animo','Hoy no necesitas ser perfecto; basta con dar un paso pequeño.','Propia'],
+ ['animo','Lo que hiciste ayer también cuenta. Hoy suma otro día.','Propia'],
+ ['animo','Un viaje de mil millas comienza con un primer paso.','Lao Tsé (traducción libre)'],
+ ['animo','Eres más capaz de lo que crees en los días difíciles.','Propia'],
+ ['animo','Después de la tormenta viene la calma.','Refrán popular'],
+ ['gratitud','Mira a tu alrededor: ¿qué tres cosas agradeces hoy?','Propia'],
+ ['gratitud','Un vaso de agua, un techo, alguien que te quiere: ya es mucho.','Propia'],
+ ['gratitud','Agradece lo pequeño; ahí vive la mayor parte de la vida.','Propia']];
+const CATS={todas:'Todas',calma:'Calma',animo:'Ánimo',gratitud:'Gratitud',mis:'Mis frases'};let fcat='todas',fcur=null;
+function fpool(){let p=FR.map(x=>({c:x[0],t:x[1],s:x[2]}));S.phrases.forEach(t=>p.push({c:'mis',t,s:'Mía'}));return fcat==='todas'?p:p.filter(x=>x.c===fcat)}
+function nextF(){const p=fpool();if(!p.length){$('ftext').textContent='Aún no hay frases aquí.';$('fsrc').textContent='';fcur=null;return}let n;do{n=p[Math.floor(Math.random()*p.length)]}while(p.length>1&&fcur&&n.t===fcur.t);fcur=n;$('ftext').textContent=fcur.t;$('fsrc').textContent='— '+fcur.s;$('ffav').textContent=S.favs.includes(fcur.t)?'♥ Guardada':'♡ Guardar'}
+function renderF(){$('fcats').innerHTML=Object.entries(CATS).map(([k,v])=>`<button class="chip ${k===fcat?'on':''}" data-c="${k}">${v}</button>`).join('');
+ $('fcats').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{fcat=b.dataset.c;renderF();nextF()});
+ $('myph').innerHTML=S.phrases.length?S.phrases.map((t,i)=>`<div class="row" style="padding:4px 0;flex-wrap:nowrap"><span style="flex:1">${esc(t)}</span><button class="x" data-pd="${i}">✕</button></div>`).join(''):'<span class="mut">Aún no agregas frases propias.</span>';
+ $('myph').querySelectorAll('[data-pd]').forEach(b=>b.onclick=()=>{const i=+b.dataset.pd,t=S.phrases[i];S.phrases.splice(i,1);save();renderF();toast('Frase borrada',()=>{S.phrases.splice(i,0,t);save();renderF()})});
+ $('favs').innerHTML=S.favs.length?S.favs.map((t,i)=>`<div class="row" style="padding:4px 0;flex-wrap:nowrap"><span style="flex:1">${esc(t)}</span><button class="x" data-f="${i}">✕</button></div>`).join(''):'<span class="mut">Toca “Guardar” para juntar tus frases.</span>';
+ $('favs').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const i=+b.dataset.f,t=S.favs[i];S.favs.splice(i,1);save();renderF();toast('Favorita quitada',()=>{S.favs.splice(i,0,t);save();renderF()})})}
+$('fnext').onclick=nextF;
+$('ffav').onclick=()=>{if(!fcur)return;const i=S.favs.indexOf(fcur.t);if(i>=0)S.favs.splice(i,1);else S.favs.push(fcur.t);save();$('ffav').textContent=i>=0?'♡ Guardar':'♥ Guardada';renderF()};
+$('fadd').onclick=()=>{const t=$('fnew').value.trim();if(t){S.phrases.push(t.slice(0,300));$('fnew').value='';save();fcat='mis';renderF();nextF()}};
+
+/* ===== Progreso y respaldo ===== */
+function renderProg(){const tot=S.log.reduce((a,x)=>a+x.min,0);$('s-racha').textContent=racha();$('s-tot').textContent=Math.round(tot);$('s-hoy').textContent=Math.round(minsOn(today()));
+ const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(d)}
+ const vals=days.map(d=>minsOn(dkey(d))),mx=Math.max(S.goal,...vals,1);
+ $('bars').innerHTML=days.map((d,i)=>`<div><i style="height:${Math.round(vals[i]/mx*85)}px"></i>${'DLMMJVS'[d.getDay()]}</div>`).join('');
+ const by={};S.log.forEach(x=>by[x.m]=(by[x.m]||0)+x.min);
+ $('bymod').innerHTML=Object.keys(by).length?Object.entries(by).map(([k,v])=>`<div class="row" style="justify-content:space-between;padding:3px 0"><span>${k[0].toUpperCase()+k.slice(1)}</span><b>${Math.round(v)} min</b></div>`).join(''):'<span class="mut">Aún sin registros.</span>';
+ $('goal').value=S.goal;
+ $('bkinfo').textContent=S.lastBackup?'Último respaldo: '+new Date(S.lastBackup).toLocaleDateString('es-CL'):'Aún no has hecho un respaldo.'}
+$('goal').onchange=()=>{S.goal=Math.max(1,Math.min(240,+$('goal').value||10));save();home()};
+$('reset').onclick=()=>ask('¿Borrar progreso?','Se pierden racha y minutos. Tus frases, rutinas y mezclas se mantienen.','Borrar',()=>{const old=S.log;S.log=[];save();renderProg();home();toast('Progreso borrado',()=>{S.log=old;save();renderProg();home()})});
+$('bkexp').onclick=()=>{const data=Object.assign({},S);delete data.lastBackup;const blob=new Blob([JSON.stringify({app:'sosiegate',fecha:new Date().toISOString(),datos:data},null,1)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sosiegate-respaldo-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();S.lastBackup=Date.now();save();renderProg();home()};
+$('bkimp').onclick=()=>$('bkfile').click();
+$('bkfile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(j.app!=='sosiegate'||!j.datos)throw 0;
+  ask('¿Restaurar respaldo?','Reemplaza tus datos actuales por los del archivo. Se guarda una copia de lo actual por si quieres deshacer.','Restaurar',()=>{const prev=Object.assign({},S);S=Object.assign({},DEF,j.datos);S.lastBackup=Date.now();save();applyAll();toast('Respaldo restaurado',()=>{S=prev;save();applyAll()})})}catch(er){modal('<p>Ese archivo no es un respaldo de Sosiégate.</p>')}};r.readAsText(f)};
+function applyAll(){setTheme(S.theme);$('master').value=S.master;guide=S.guide||'campana';document.querySelectorAll('[data-g]').forEach(b=>b.classList.toggle('on',b.dataset.g===guide));if(!S.routines)S.routines=[];if(!S.pats)S.pats=PATS0.map(p=>({n:p.n,s:p.s.slice()}));mmin=S.mdur||10;renderSnd();renderPats();setPat();renderMD();showMT(mmin*60);renderR();renderF();nextF();renderProg();home()}
+
+/* ===== Inicio ===== */
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+setTheme(S.theme||'salvia');renderSnd();renderPats();setPat();renderMD();showMT(mmin*60);renderR();renderF();nextF();home();loadOwn();
+</script>
+</body>
+</html>
