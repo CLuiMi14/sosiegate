@@ -228,7 +228,7 @@ function racha(){let n=0;const d=new Date();if(minsOn(today())===0)d.setDate(d.g
 const titles={sonidos:'Sonidos',respirar:'Respirar',meditar:'Meditar',elongar:'Elongar',frases:'Frases',progreso:'Mi progreso'};
 const infos={
  home:'<li>Elige una actividad. Todo funciona sin internet.</li><li>Tu racha cuenta los días con al menos un minuto de uso.</li><li>Los datos quedan solo en este teléfono: haz respaldos.</li>',
- sonidos:'<li>Toca un sonido para activarlo. La primera barra es el volumen; la segunda cambia el sonido (más o menos gotas, ráfagas, grillos, crepitar del fuego, etc.) y se aplica al soltarla.</li><li>En los tonos elige uno de cinco; el número es la nota base en Hz y debajo ves las tres frecuencias que suenan. Bajo ~150 Hz el parlante del teléfono casi no suena: usa audífonos.</li><li>En Mis audios puedes elegir "Reemplaza a…" para usar tu grabación en lugar del sonido de la app (el río, por ejemplo).</li><li>Puedes mezclar varios y guardar tu mezcla.</li><li>Sube tus audios: quedan guardados en el teléfono.</li><li>El temporizador apaga todo bajando el volumen.</li>',
+ sonidos:'<li>Toca un sonido para activarlo. La primera barra es el volumen; la segunda cambia el sonido (más o menos gotas, ráfagas, grillos, etc.) y se aplica al soltarla.</li><li>En los tonos elige uno de cinco; el número es la nota base en Hz y debajo ves las tres frecuencias que suenan. Bajo ~150 Hz el parlante del teléfono casi no suena: usa audífonos.</li><li>En Mis audios puedes elegir "Reemplaza a…" para usar tu grabación en lugar del sonido de la app (el río, por ejemplo).</li><li>Puedes mezclar varios y guardar tu mezcla.</li><li>Sube tus audios: quedan guardados en el teléfono.</li><li>El temporizador apaga todo bajando el volumen.</li>',
  respirar:'<li>Campana aguda: inhala. Campana grave: exhala.</li><li>Cambia los segundos de cada fase si quieres.</li><li>La voz guiada usa la voz del teléfono y solo suena con la pantalla encendida.</li>',
  meditar:'<li>Elige los minutos. Una campana marca el inicio y otra el final.</li><li>Puedes dejar tus sonidos de fondo.</li>',
  elongar:'<li>Elige una rutina y pulsa Comenzar.</li><li>Con Editar puedes cambiar pasos, tiempos y crear rutinas.</li>',
@@ -279,11 +279,11 @@ function addBubble(y,p,a,f0,dur,sr){const n=Math.floor(dur*sr),tau=dur/3;let ph=
 function addDrop(y,p,a,fc,len,R,sr){const al=1-Math.exp(-2*Math.PI*fc/sr),al2=al*.15;let s=0,s2=0;for(let j=0;j<len&&p+j<y.length;j++){s+=al*((R()*2-1)-s);s2+=al2*(s-s2);const w=Math.sin(Math.PI*j/len);y[p+j]+=a*(s-s2)*w*w}}
 function genRain(N,sr,d,R){
  const bed=new Float32Array(N),dr=new Float32Array(N),pk=pinkGen(R),hp=SVF(sr),lp=SVF(sr),md=smooth(N,sr,.1,R);
- for(let i=0;i<N;i++)bed[i]=lp.run(hp.run(pk(),500,.7,'hp'),6500,.7,'lp')*(1+.1*md[i]);
+ for(let i=0;i<N;i++)bed[i]=lp.run(hp.run(pk(),400,.7,'hp'),3500,.7,'lp')*(1+.1*md[i]);
  const cnt=Math.round((120+d*1500)*N/sr);
- for(let k=0;k<cnt;k++)addDrop(dr,Math.floor(R()*N),.3+.7*R(),1500+R()*3500,Math.floor(sr*(.004+R()*.01)),R,sr);
+ for(let k=0;k<cnt;k++)addDrop(dr,Math.floor(R()*N),.3+.7*R(),1000+R()*2000,Math.floor(sr*(.004+R()*.01)),R,sr);
  const pl=Math.round((.5+d*3)*N/sr);for(let k=0;k<pl;k++)addBubble(dr,Math.floor(R()*N),.01+R()*.04,900+R()*1800,.015+R()*.02,sr);
- norm(bed,.6);norm(dr,.6);const y=new Float32Array(N);for(let i=0;i<N;i++)y[i]=bed[i]+dr[i];return y}
+ norm(bed,.7);norm(dr,.45);const y=new Float32Array(N);for(let i=0;i<N;i++)y[i]=bed[i]+dr[i];return y}
 function genWhite(N,sr,d,R){
  const w=new Float32Array(N),p=new Float32Array(N),pk=pinkGen(R);for(let i=0;i<N;i++){w[i]=R()*2-1;p[i]=pk()}norm(w,1);norm(p,1);
  const f=1200+d*8000,a=SVF(sr),b=SVF(sr),y=new Float32Array(N);for(let i=0;i<N;i++)y[i]=b.run(a.run(.6*w[i]+.4*p[i],f,.7,'lp'),f,.7,'lp');return y}
@@ -297,32 +297,13 @@ function genWaves(N,sr,d,R){
  const pk=pinkGen(R),bw=brownGen(R),lp=SVF(sr),lb=SVF(sr),h=SVF(sr),l2=SVF(sr),h2=SVF(sr),l3=SVF(sr),g=smooth(N,sr,120*(.6+.8*d),R),B=new Float32Array(N),Fm=new Float32Array(N),Sd=new Float32Array(N);
  for(let i=0;i<N;i++){const e=Math.min(1.3,body[i]),x=pk();
   B[i]=(lp.run(x,300+2600*e,.7,'lp')+.6*lb.run(bw(),200,.7,'lp'))*Math.pow(e,1.1);
-  Fm[i]=l2.run(h.run(pk(),1800,.7,'hp'),7500,.7,'lp')*foam[i];
-  Sd[i]=l3.run(h2.run(pk(),2500,.7,'hp'),8000,.7,'lp')*Math.pow(s01(g[i]),2)*rate[i]}
- norm(B,1);norm(Fm,.5);norm(Sd,.6);const y=new Float32Array(N);for(let i=0;i<N;i++)y[i]=B[i]+Fm[i]+Sd[i];return y}
-function genRiver(N,sr,d,R){
- const y=new Float32Array(N),nb=12,pk=pinkGen(R),bw=brownGen(R),lr=SVF(sr);
- const rum=new Float32Array(N);for(let i=0;i<N;i++)rum[i]=lr.run(bw(),250,.7,'lp');norm(rum,.35);
- for(let k=0;k<nb;k++){const f=220*Math.pow(2,k*4.4/(nb-1)),b=SVF(sr),e0=smooth(Math.ceil(N/32)+2,sr/32,1+d*6*(.6+.8*R()),R),bd=new Float32Array(N);
-  for(let i=0;i<N;i++){const q=i/32,j=Math.floor(q),ev=e0[j]+(e0[j+1]-e0[j])*(q-j);bd[i]=b.run(pk(),f,3.5,'bp')*Math.pow(s01(ev),1.6)}
-  norm(bd,1/(1+k*.12));for(let i=0;i<N;i++)y[i]+=bd[i]}
- norm(y,1);const bu=new Float32Array(N),cnt=Math.round((10+d*60)*N/sr);
- for(let k=0;k<cnt;k++)addBubble(bu,Math.floor(R()*N),.2+R()*.8,500+R()*2500,.01+R()*.025,sr);
- norm(bu,.08);for(let i=0;i<N;i++)y[i]+=rum[i]+bu[i];return y}
+  Fm[i]=l2.run(h.run(pk(),1200,.7,'hp'),4000,.7,'lp')*foam[i];
+  Sd[i]=l3.run(h2.run(pk(),1500,.7,'hp'),4500,.7,'lp')*Math.pow(s01(g[i]),2)*rate[i]}
+ norm(B,1);norm(Fm,.35);norm(Sd,.3);const y=new Float32Array(N);for(let i=0;i<N;i++)y[i]=B[i]+Fm[i]+Sd[i];return y}
 function genWind(N,sr,d,R){
  const g=smooth(N,sr,.05+.17*d,R),m=smooth(N,sr,.08,R),tb=smooth(N,sr,1.5,R),pk=pinkGen(R),pk2=pinkGen(R),l=SVF(sr),w=SVF(sr),y=new Float32Array(N);
  for(let i=0;i<N;i++){const gg=s01(g[i]),gs=gg*Math.sqrt(gg),tu=1+.25*tb[i],x=l.run(pk(),250+1300*gg,.6,'lp')*(.15+.85*gs)*tu;
   const wh=w.run(pk2(),520+380*s01(m[i]),6,'bp')*gs*gs*.5;y[i]=x+wh}return y}
-function genFire(N,sr,d,R){
- const bw=brownGen(R),pk=pinkGen(R),lp=SVF(sr),hp=SVF(sr),lp2=SVF(sr),m=smooth(N,sr,.4,R),h=smooth(N,sr,5,R),roar=new Float32Array(N),hiss=new Float32Array(N),cr=new Float32Array(N);
- for(let i=0;i<N;i++){roar[i]=lp.run(bw(),180+80*m[i],.7,'lp')*(1+.3*m[i]);hiss[i]=lp2.run(hp.run(pk(),1800,.7,'hp'),7000,.7,'lp')*Math.pow(s01(h[i]),2)}
- const rate=3+d*22;let t=-Math.log(1-R())/rate;
- const ev=()=>{const p=Math.floor(t*sr);if(p<0||p>=N)return;const r=R();
-  if(r<.7)addTick(cr,p,.1+Math.pow(R(),2.5)*.9,2500+R()*5000,8+Math.floor(R()*24),R,sr);
-  else if(r<.95){const f=700+R()*2300,a=.15+R()*.5,tau=(.003+R()*.005)*sr,n=Math.floor(tau*6);for(let j=0;j<n&&p+j<N;j++)cr[p+j]+=a*Math.sin(2*Math.PI*f*j/sr)*Math.exp(-j/tau)}
-  else{const f=70+R()*60,a=.5+R()*.4,tau=.04*sr,n=Math.floor(tau*5);for(let j=0;j<n&&p+j<N;j++)cr[p+j]+=a*Math.sin(2*Math.PI*f*j/sr)*Math.exp(-j/tau)}};
- while(t<N/sr){ev();if(R()<.25){const k=1+Math.floor(R()*4);let u=t;for(let j=0;j<k;j++){u+=.02+R()*.12;const tt=t;t=u;ev();t=tt}}t+=-Math.log(1-R())/rate}
- norm(roar,1);norm(hiss,.5);norm(cr,1);const y=new Float32Array(N);for(let i=0;i<N;i++)y[i]=roar[i]+hiss[i]+cr[i];return y}
 function addPulse(y,p,a,f,sr,R){const L=Math.floor(.024*sr),ph=R()*6.28;for(let j=0;j<L&&p+j<y.length;j++){const t=j/sr,w=2*Math.PI*f*t+.9*Math.sin(2*Math.PI*(210+30*R()*0)*t)+ph;y[p+j]+=a*(1-Math.exp(-t/.0012))*Math.exp(-t/.0065)*(Math.sin(w)+.25*Math.sin(2*w+.7))}}
 function reverb(y,sr,R,wet,hiss){const N=y.length,dl=[.0297,.0371,.0411,.0437].map(x=>Math.floor(x*sr)),bufs=dl.map(n=>new Float32Array(n)),ix=[0,0,0,0],o=new Float32Array(N),nz=pinkGen(R),lp=SVF(sr);
  for(let i=0;i<N;i++){let w=0;for(let k=0;k<4;k++){const v=bufs[k][ix[k]];w+=v;bufs[k][ix[k]]=y[i]+v*.7;ix[k]=(ix[k]+1)%dl[k]}o[i]=y[i]+wet*w+lp.run(nz(),2500,.7,'lp')*hiss}
@@ -336,37 +317,15 @@ function genCrickets(N,sr,d,R){
  return reverb(y,sr,R,.18,.015)}
 function genTone(N,sr,d,fr){const y=new Float32Array(N),c=Math.max(1,Math.round(d*6));
  fr.forEach((f,i)=>{const ff=Math.round(f*LOOP)/LOOP,cy=(1+i)*c;for(let j=0;j<N;j++){const t=j/sr;y[j]+=Math.sin(2*Math.PI*ff*t)*.12*(1+.5*Math.sin(2*Math.PI*cy*t/LOOP))}});return y}
-function genPurr(N,sr,d,R){
- const y=new Float32Array(N),f0=21+d*10,br=smooth(N,sr,.06,R),jt=smooth(N,sr,2,R),nz=pinkGen(R),pb=4.4-d*2.4;let t=0;
- const lp=SVF(sr),fm=SVF(sr),tmp=new Float32Array(N);
- while(t<N/sr){const per=1/(f0*(1+.05*jt[Math.min(N-1,Math.floor(t*sr))])),p=Math.floor(t*sr),ph=2*Math.PI*t/pb,a=(.5+.5*Math.sin(ph))*.8+.2,aj=a*(.85+.3*R()),n=Math.floor(sr*.03);
-  for(let j=0;j<n&&p+j<N;j++){const e=Math.exp(-j/(sr*.007));tmp[p+j]+=aj*e*(Math.sin(2*Math.PI*125*j/sr)+.5*(R()*2-1))}
-  t+=per}
- for(let i=0;i<N;i++){const x=tmp[i];y[i]=lp.run(x,420,.8,'lp')+.6*fm.run(x,700+150*br[i],2.5,'bp')+.01*nz()}
- return y}
-function addChirp(y,p,a,f0,f1,dur,sr,h){const n=Math.floor(dur*sr);let ph=0;for(let j=0;j<n&&p+j<y.length;j++){const u=j/n,f=f0+(f1-f0)*u+h*Math.sin(2*Math.PI*30*u*dur),w=Math.sin(Math.PI*u);ph+=2*Math.PI*f/sr;y[p+j]+=a*w*w*(Math.sin(ph)+(f<4800?.15*Math.sin(2*ph):0))}}
-function genBirds(N,sr,d,R){
- const y=new Float32Array(N),nb=1+Math.round(d*5);
- for(let b=0;b<nb;b++){const kind=Math.floor(R()*3),base=2200+R()*2000,gain=.3+.7*R(),gap=3+R()*7;let t=R()*gap;
-  while(t<N/sr){
-   if(kind===0){const k=3+Math.floor(R()*4);for(let j=0;j<k;j++)addChirp(y,Math.floor((t+j*.13)*sr),gain,base*1.3,base*.85,.07+R()*.03,sr,0)}
-   else if(kind===1){const k=2+Math.floor(R()*3);let u=t;for(let j=0;j<k;j++){const f=base*(.7+R()*.5),du=.18+R()*.2;addChirp(y,Math.floor(u*sr),gain,f,f*(R()<.5?1.25:.8),du,sr,40);u+=du+.08}}
-   else{const k=14+Math.floor(R()*14);for(let j=0;j<k;j++)addChirp(y,Math.floor((t+j*.032)*sr),gain*.8,base*1.5,base*1.15,.022,sr,0)}
-   t+=gap*(.6+.8*R())}}
- return reverb(y,sr,R,.3,.01)}
 const SND=[
- {id:'lluvia',n:'Lluvia',e:'🌧️',dl:'Gotas',gen:genRain,rms:.06},
+ {id:'lluvia',n:'Lluvia',e:'🌧️',dl:'Gotas',gen:genRain,rms:.045},
  {id:'ruido',n:'Ruido blanco',e:'⚪',dl:'Tono',gen:genWhite,rms:.055},
- {id:'olas',n:'Olas',e:'🌊',dl:'Ritmo',gen:genWaves,rms:.08},
- {id:'rio',n:'Río',e:'🏞️',dl:'Burbujeo',gen:genRiver,rms:.06},
+ {id:'olas',n:'Olas',e:'🌊',dl:'Ritmo',gen:genWaves,rms:.07},
  {id:'viento',n:'Viento',e:'🍃',dl:'Ráfagas',gen:genWind,rms:.06},
- {id:'fuego',n:'Fuego',e:'🔥',dl:'Crepitar',gen:genFire,rms:.06},
  {id:'grillos',n:'Grillos',e:'🦗',dl:'Cantidad',gen:genCrickets,rms:.05},
  {id:'cuenco',n:'Tono grave',e:'🔔',tone:1,roots:[82.4,98,130.8,146.8,174.6],pk:.85},
  {id:'medio',n:'Tono medio',e:'🎐',tone:1,roots:[196,220,261.6,293.7,329.6],pk:.5},
  {id:'agudo',n:'Tono agudo',e:'✨',tone:1,roots:[392,440,523.3,587.3,659.3],pk:.35},
- {id:'gato',n:'Ronroneo de gato',e:'🐱',dl:'Ritmo',gen:genPurr,rms:.07},
- {id:'pajaros',n:'Pájaros',e:'🐦',dl:'Cantidad',gen:genBirds,rms:.045},
  {id:'gallo',n:'Gallo (grabación)',e:'🐓',file:['sonidos/gallo1.ogg','sonidos/gallo2.ogg'],mode:'ev',dl:'Frecuencia'},
  {id:'gallina',n:'Gallinas (grabación)',e:'🐔',file:['sonidos/gallina1.ogg','sonidos/gallina2.ogg'],mode:'ev',dl:'Frecuencia'},
  {id:'gato_r',n:'Ronroneo real',e:'🐈',file:['sonidos/gato1.ogg','sonidos/gato2.ogg','sonidos/gato3.ogg'],mode:'loop'},
@@ -401,9 +360,9 @@ async function fileSound(s,sel,d){
  const buf=await (await fetch(s.file[Math.min(sel,s.file.length-1)])).arrayBuffer();
  const ab=await new OfflineAudioContext(1,SR,SR).decodeAudioData(buf),x=ab.getChannelData(0);
  if(s.mode==='loop')return Float32Array.from(x);
- const T=60,N=SR*T,y=new Float32Array(N),R=rng(Math.floor(Math.random()*4294967296)),gap=30-d*24,len=x.length/SR;let t=2+R()*gap*.5;
- while(t+len*1.06<T-1){const rate=.96+.08*R(),g=.45*(.7+.3*R()),o=Math.floor(t*SR),n=Math.floor(x.length/rate);for(let j=0;j<n&&o+j<N;j++){const q=j*rate,k=Math.floor(q),f=q-k;y[o+j]+=g*(x[k]*(1-f)+(x[k+1]||0)*f)}t+=len+gap*(.6+.8*R())}
- return y}
+ const T=60,N=SR*T,y=new Float32Array(N),R=rng(Math.floor(Math.random()*4294967296)),gap=30-d*24,len=x.length/SR;let t=.2+R()*.8,end=0;
+ while(t+len*1.06<T-1){const rate=.96+.08*R(),g=.45*(.7+.3*R()),o=Math.floor(t*SR),n=Math.floor(x.length/rate);for(let j=0;j<n&&o+j<N;j++){const q=j*rate,k=Math.floor(q),f=q-k;y[o+j]+=g*(x[k]*(1-f)+(x[k+1]||0)*f)}end=o+n;t+=len+gap*(.6+.8*R())}
+ return y.subarray(0,Math.min(N,end+Math.floor(SR*gap*(.6+.8*R()))))}
 async function getUrl(id){const s=SND.find(x=>x.id===id),d=dOf(s);const u=urls[id];if(u&&u.d===d)return u.url;const url=await renderSound(id);if(u)setTimeout(()=>URL.revokeObjectURL(u.url),8000);urls[id]={d,url};return url}
 function bellWav(base,dur){const n=Math.floor(SR*dur),y=new Float32Array(n);[[1,.5],[2.76,.25],[5.4,.12]].forEach(([m,a])=>{const f=base*m;for(let i=0;i<n;i++){const t=i/SR;y[i]+=a*Math.sin(2*Math.PI*f*t)*Math.exp(-t*(1.3+m*.5))*Math.min(1,t*200)}});
  let pk=0;for(let i=0;i<n;i++)pk=Math.max(pk,Math.abs(y[i]));for(let i=0;i<n;i++)y[i]*=.9/pk;return URL.createObjectURL(wavBlob(y,SR))}
@@ -417,6 +376,7 @@ const mv=()=>S.master/100;
 function fadeTo(a,target,ms,done){const from=a.volume,t0=performance.now();const iv=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/ms);a.volume=Math.max(0,Math.min(1,from+(target-from)*k));if(k>=1){clearInterval(iv);if(done)done()}},40)}
 async function startSnd(id){
  if(live[id])return;
+ if(!own[id]&&!SND.some(s=>s.id===id))return;
  let url;if(own[id])url=own[id].url;else if(replOf(id))url=own[replOf(id)].url;else url=await getUrl(id);
  if(live[id])return;
  const a=new Audio(url);a.loop=true;a.volume=0;a.addEventListener('timeupdate',tick);
@@ -438,7 +398,7 @@ $('stopall').onclick=stopAll;
 $('credits').onclick=()=>modal('<h2>Créditos de las grabaciones</h2><p class="mut">Archivos de Wikimedia Commons en dominio público o CC0 (sin obligación de crédito; se anotan igual). Recortados y convertidos para la app.</p><ul>'+CRED.map(c=>`<li><b>${esc(c[0])}</b>: ${esc(c[1])}, ${esc(c[2])}. <a href="${c[3]}" target="_blank" rel="noopener">Fuente</a></li>`).join('')+'</ul>');
 
 /* ===== Vista Sonidos ===== */
-const MIX0=[{n:'Lluvia nocturna',s:[['lluvia',.7],['grillos',.35]]},{n:'Orilla del mar',s:[['olas',.8],['viento',.3]]},{n:'Bosque y río',s:[['rio',.6],['grillos',.3],['viento',.2]]},{n:'Foco',s:[['ruido',.35]]},{n:'Chimenea',s:[['fuego',.7],['viento',.15]]}];
+const MIX0=[{n:'Lluvia nocturna',s:[['lluvia',.7],['grillos',.35]]},{n:'Orilla del mar',s:[['olas',.8],['viento',.3]]},{n:'Bosque y río',s:[['rio_r',.6],['grillos',.3],['viento',.2]]},{n:'Foco',s:[['ruido',.35]]}];
 function renderSnd(){
  const list=SND.filter(s=>!s.hidden);
  $('slist').innerHTML=list.map(s=>`<div class="srow"><button class="sq ${live[s.id]?'on':''}" data-s="${s.id}"><span class="e">${s.e}</span>${s.n}</button><div class="ctl"><label><span>Volumen</span><input type="range" min="5" max="100" value="${Math.round((S.vols[s.id]??.6)*100)}" data-v="${s.id}"></label>${replOf(s.id)?`<div class="hz">🎙️ Tu grabación: ${esc(own[replOf(s.id)].name)}</div>`:(s.tone||(s.file&&s.file.length>1))?`<div class="tn">${(s.tone?s.roots.map(r=>Math.round(r)):s.file.map((f,k)=>'Toma '+(k+1))).map((r,k)=>`<button class="chip ${selOf(s)===k?'on':''}" data-tn="${s.id}|${k}">${r}</button>`).join('')}</div>${s.tone?`<div class="hz">${hzOf(s)}</div>`:''}${s.dl?`<label><span>${s.dl}</span><input type="range" min="0" max="100" value="${Math.round(dnOf(s)*100)}" data-d="${s.id}"></label>`:''}`:s.dl?`<label><span>${s.dl}</span><input type="range" min="0" max="100" value="${Math.round(dnOf(s)*100)}" data-d="${s.id}"></label>`:''}</div></div>`).join('');
@@ -448,7 +408,7 @@ function renderSnd(){
  $('slist').querySelectorAll('[data-d]').forEach(r=>r.onchange=()=>{const id=r.dataset.d;S.dens[id]=r.value/100;save();setDens(id)});
  const all=MIX0.map((m,i)=>({m,i,own:false})).concat(S.mixes.map((m,i)=>({m,i,own:true})));
  $('mixes').innerHTML=all.map(x=>`<span class="row" style="gap:0"><button class="chip" data-m="${x.own?'u':'d'}${x.i}">${esc(x.m.n)}</button>${x.own?`<button class="x" data-md="${x.i}">✕</button>`:''}</span>`).join('');
- $('mixes').querySelectorAll('[data-m]').forEach(b=>b.onclick=async()=>{const k=b.dataset.m,m=(k[0]==='d'?MIX0:S.mixes)[+k.slice(1)];Object.keys(live).forEach(id=>stopSnd(id,true));for(const [id,v] of m.s){S.vols[id]=v;await startSnd(id)}save();renderSnd()});
+ $('mixes').querySelectorAll('[data-m]').forEach(b=>b.onclick=async()=>{const k=b.dataset.m,m=(k[0]==='d'?MIX0:S.mixes)[+k.slice(1)];Object.keys(live).forEach(id=>stopSnd(id,true));for(const [id0,v] of m.s){const id=({rio:'rio_r'})[id0]||id0;if(!SND.some(s=>s.id===id)&&!own[id])continue;S.vols[id]=v;await startSnd(id)}save();renderSnd()});
  $('mixes').querySelectorAll('[data-md]').forEach(b=>b.onclick=()=>{const i=+b.dataset.md,m=S.mixes[i];S.mixes.splice(i,1);save();renderSnd();toast('Mezcla borrada',()=>{S.mixes.splice(i,0,m);save();renderSnd()})});
  renderOwn()}
 $('mixsave').onclick=()=>{const act=Object.keys(live).filter(k=>SND.some(s=>s.id===k&&!s.hidden));if(!act.length){modal('<p>Activa primero algunos sonidos y ajusta sus volúmenes.</p>');return}
