@@ -122,6 +122,7 @@ input[type=number],input[type=text],textarea,select{background:var(--inp);color:
    <div class="mut" id="tleft" style="margin-top:6px"></div>
    <div class="row" style="margin-top:8px"><span>Volumen general</span><input type="range" id="master" min="0" max="100" value="70"></div>
   </div>
+  <button class="btn sec w" id="credits" style="margin-bottom:8px">Créditos de las grabaciones</button>
   <button class="btn w" id="stopall">Detener todo</button>
   <div class="note">Los sonidos se reproducen como audio normal, así que deberían seguir con la pantalla apagada. Si se cortan en tu teléfono, avísame.</div>
  </section>
@@ -366,6 +367,13 @@ const SND=[
  {id:'agudo',n:'Tono agudo',e:'✨',tone:1,roots:[392,440,523.3,587.3,659.3],pk:.35},
  {id:'gato',n:'Ronroneo de gato',e:'🐱',dl:'Ritmo',gen:genPurr,rms:.07},
  {id:'pajaros',n:'Pájaros',e:'🐦',dl:'Cantidad',gen:genBirds,rms:.045},
+ {id:'gallo',n:'Gallo (grabación)',e:'🐓',file:['sonidos/gallo1.ogg','sonidos/gallo2.ogg'],mode:'ev',dl:'Frecuencia'},
+ {id:'gallina',n:'Gallinas (grabación)',e:'🐔',file:['sonidos/gallina1.ogg','sonidos/gallina2.ogg'],mode:'ev',dl:'Frecuencia'},
+ {id:'gato_r',n:'Ronroneo real',e:'🐈',file:['sonidos/gato1.ogg','sonidos/gato2.ogg','sonidos/gato3.ogg'],mode:'loop'},
+ {id:'pajaros_r',n:'Pájaros reales',e:'🐤',file:['sonidos/pajaros1.ogg','sonidos/pajaros2.ogg'],mode:'loop'},
+ {id:'lluvia_r',n:'Lluvia real',e:'☔',file:['sonidos/lluvia_r1.ogg','sonidos/lluvia_r2.ogg'],mode:'loop'},
+ {id:'rio_r',n:'Río real',e:'💧',file:['sonidos/rio1.ogg','sonidos/rio2.ogg'],mode:'loop'},
+ {id:'ranas',n:'Ranitas de noche',e:'🐸',file:['sonidos/ranas.ogg'],mode:'loop'},
  {id:'_silencio',n:'Silencio',e:'',hidden:true}
 ];
 function synth(s,d){
@@ -377,15 +385,25 @@ function synth(s,d){
  for(let i=0;i<F;i++){const w=Math.PI/2*i/F;y[i]=x[i]*Math.sin(w)+x[N+i]*Math.cos(w)}
  norm(y,s.rms);const p=peakOf(y);if(p>.9){const k=.9/p;for(let i=0;i<N;i++)y[i]*=k}
  return y}
+const CRED=[['Gallo 1 y 2 · Gallinas 1 y 2','alys','Dominio público','https://commons.wikimedia.org/wiki/File:Medium_rooster_crowing.ogg'],['Ronroneo 1','Mysid','Dominio público','https://commons.wikimedia.org/wiki/File:Purring_cat.oga'],['Ronroneo 2','jim_mowatt','Dominio público','https://commons.wikimedia.org/wiki/File:Purring_cat_bertie.ogg'],['Ronroneo 3','Adam Cuerden','Dominio público','https://commons.wikimedia.org/wiki/File:Whiskers%27_purr.ogg'],['Pájaros 1 (jardín), Lluvia 1 y 2','ezwa (PDSounds)','Dominio público','https://commons.wikimedia.org/wiki/File:Birds_singing_in_garden.ogg'],['Pájaros 2 (mañana)','jc (PDSounds)','Dominio público','https://commons.wikimedia.org/wiki/File:Bird_singing.ogg'],['Río 1','stephan (PDSounds)','Dominio público','https://commons.wikimedia.org/wiki/File:Shallow_small_river_with_stony_riverbed.ogg'],['Río 2 (arroyito)','Wikimedia Commons','CC0','https://commons.wikimedia.org/wiki/File:Swale.ogg'],['Ranitas de noche','Wikimedia Commons','CC0','https://commons.wikimedia.org/wiki/File:Spring_Peeper_Frogs_(Pseudacris_crucifer)_singing_on_night_of_April_21_of_2019_in_North_Pittston_PA.ogg']];
 const nameOf=id=>(SND.find(s=>s.id===id)||{}).n||(own[id]?own[id].name:'Mi audio');
 const urls={};/* urls[id]={d,url} */
-const dOf=s=>s.tone?(S.tsel[s.id]??2):(S.dens[s.id]??(s.d0??.5));
+const selOf=s=>s.tone?(S.tsel[s.id]??2):(S.tsel[s.id]??0);
+const dOf=s=>s.tone?(S.tsel[s.id]??2):s.file?(selOf(s)+'|'+(S.dens[s.id]??(s.d0??.5))):(S.dens[s.id]??(s.d0??.5));
+const dnOf=s=>S.dens[s.id]??(s.d0??.5);
 const hzOf=s=>{const r=s.roots[S.tsel[s.id]??2];return [r,r*1.5,r*2].map(Math.round).join(' · ')+' Hz'};
 const replOf=id=>{const o=S.repl[id];return o&&own[o]?o:null};
 async function renderSound(id){
  const s=SND.find(x=>x.id===id),d=dOf(s);
  await new Promise(r=>setTimeout(r,30));
- const y=synth(s,d);return URL.createObjectURL(wavBlob(y,SR))}
+ const y=s.file?await fileSound(s,selOf(s),dnOf(s)):synth(s,d);return URL.createObjectURL(wavBlob(y,SR))}
+async function fileSound(s,sel,d){
+ const buf=await (await fetch(s.file[Math.min(sel,s.file.length-1)])).arrayBuffer();
+ const ab=await new OfflineAudioContext(1,SR,SR).decodeAudioData(buf),x=ab.getChannelData(0);
+ if(s.mode==='loop')return Float32Array.from(x);
+ const T=60,N=SR*T,y=new Float32Array(N),R=rng(Math.floor(Math.random()*4294967296)),gap=30-d*24,len=x.length/SR;let t=2+R()*gap*.5;
+ while(t+len*1.06<T-1){const rate=.96+.08*R(),g=.45*(.7+.3*R()),o=Math.floor(t*SR),n=Math.floor(x.length/rate);for(let j=0;j<n&&o+j<N;j++){const q=j*rate,k=Math.floor(q),f=q-k;y[o+j]+=g*(x[k]*(1-f)+(x[k+1]||0)*f)}t+=len+gap*(.6+.8*R())}
+ return y}
 async function getUrl(id){const s=SND.find(x=>x.id===id),d=dOf(s);const u=urls[id];if(u&&u.d===d)return u.url;const url=await renderSound(id);if(u)setTimeout(()=>URL.revokeObjectURL(u.url),8000);urls[id]={d,url};return url}
 function bellWav(base,dur){const n=Math.floor(SR*dur),y=new Float32Array(n);[[1,.5],[2.76,.25],[5.4,.12]].forEach(([m,a])=>{const f=base*m;for(let i=0;i<n;i++){const t=i/SR;y[i]+=a*Math.sin(2*Math.PI*f*t)*Math.exp(-t*(1.3+m*.5))*Math.min(1,t*200)}});
  let pk=0;for(let i=0;i<n;i++)pk=Math.max(pk,Math.abs(y[i]));for(let i=0;i<n;i++)y[i]*=.9/pk;return URL.createObjectURL(wavBlob(y,SR))}
@@ -417,12 +435,13 @@ document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{document.querySe
 $('master').value=S.master;
 $('master').oninput=e=>{S.master=+e.target.value;save();Object.values(live).forEach(l=>l.a.volume=l.v*mv())};
 $('stopall').onclick=stopAll;
+$('credits').onclick=()=>modal('<h2>Créditos de las grabaciones</h2><p class="mut">Archivos de Wikimedia Commons en dominio público o CC0 (sin obligación de crédito; se anotan igual). Recortados y convertidos para la app.</p><ul>'+CRED.map(c=>`<li><b>${esc(c[0])}</b>: ${esc(c[1])}, ${esc(c[2])}. <a href="${c[3]}" target="_blank" rel="noopener">Fuente</a></li>`).join('')+'</ul>');
 
 /* ===== Vista Sonidos ===== */
 const MIX0=[{n:'Lluvia nocturna',s:[['lluvia',.7],['grillos',.35]]},{n:'Orilla del mar',s:[['olas',.8],['viento',.3]]},{n:'Bosque y río',s:[['rio',.6],['grillos',.3],['viento',.2]]},{n:'Foco',s:[['ruido',.35]]},{n:'Chimenea',s:[['fuego',.7],['viento',.15]]}];
 function renderSnd(){
  const list=SND.filter(s=>!s.hidden);
- $('slist').innerHTML=list.map(s=>`<div class="srow"><button class="sq ${live[s.id]?'on':''}" data-s="${s.id}"><span class="e">${s.e}</span>${s.n}</button><div class="ctl"><label><span>Volumen</span><input type="range" min="5" max="100" value="${Math.round((S.vols[s.id]??.6)*100)}" data-v="${s.id}"></label>${replOf(s.id)?`<div class="hz">🎙️ Tu grabación: ${esc(own[replOf(s.id)].name)}</div>`:s.tone?`<div class="tn">${s.roots.map((r,k)=>`<button class="chip ${(S.tsel[s.id]??2)===k?'on':''}" data-tn="${s.id}|${k}">${Math.round(r)}</button>`).join('')}</div><div class="hz">${hzOf(s)}</div>`:s.dl?`<label><span>${s.dl}</span><input type="range" min="0" max="100" value="${Math.round(dOf(s)*100)}" data-d="${s.id}"></label>`:''}</div></div>`).join('');
+ $('slist').innerHTML=list.map(s=>`<div class="srow"><button class="sq ${live[s.id]?'on':''}" data-s="${s.id}"><span class="e">${s.e}</span>${s.n}</button><div class="ctl"><label><span>Volumen</span><input type="range" min="5" max="100" value="${Math.round((S.vols[s.id]??.6)*100)}" data-v="${s.id}"></label>${replOf(s.id)?`<div class="hz">🎙️ Tu grabación: ${esc(own[replOf(s.id)].name)}</div>`:(s.tone||(s.file&&s.file.length>1))?`<div class="tn">${(s.tone?s.roots.map(r=>Math.round(r)):s.file.map((f,k)=>'Toma '+(k+1))).map((r,k)=>`<button class="chip ${selOf(s)===k?'on':''}" data-tn="${s.id}|${k}">${r}</button>`).join('')}</div>${s.tone?`<div class="hz">${hzOf(s)}</div>`:''}${s.dl?`<label><span>${s.dl}</span><input type="range" min="0" max="100" value="${Math.round(dnOf(s)*100)}" data-d="${s.id}"></label>`:''}`:s.dl?`<label><span>${s.dl}</span><input type="range" min="0" max="100" value="${Math.round(dnOf(s)*100)}" data-d="${s.id}"></label>`:''}</div></div>`).join('');
  $('slist').querySelectorAll('[data-s]').forEach(b=>b.onclick=async()=>{const id=b.dataset.s;if(live[id])stopSnd(id);else{b.disabled=true;b.style.opacity=.6;await startSnd(id)}renderSnd()});
  $('slist').querySelectorAll('[data-v]').forEach(r=>r.oninput=()=>setVol(r.dataset.v,r.value/100));
  $('slist').querySelectorAll('[data-tn]').forEach(b=>b.onclick=()=>{const [id,k]=b.dataset.tn.split('|');S.tsel[id]=+k;save();setDens(id);renderSnd()});
