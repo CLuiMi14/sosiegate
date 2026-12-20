@@ -201,12 +201,15 @@ input[type=number],input[type=text],textarea,select{background:var(--inp);color:
    <div class="mut" style="margin-top:6px">Incluye progreso, frases, rutinas, mezclas y ajustes. No incluye tus audios propios.</div>
   </div>
   <button class="btn sec w" id="reset">Borrar mi progreso</button>
+  <div id="clm-host"></div>
  </section>
 </div>
 
 <div class="modal" id="mod"><div class="box" id="modbox"></div></div>
 <div class="toast" id="toast"><span id="toastt"></span><button id="toastu">Deshacer</button></div>
 
+<script src="mantenimiento.js"></script>
+<script src="mant-config.js"></script>
 <script>
 'use strict';
 /* ===== Datos ===== */
@@ -535,6 +538,7 @@ $('goal').onchange=()=>{S.goal=Math.max(1,Math.min(240,+$('goal').value||10));sa
 $('reset').onclick=()=>ask('¿Borrar progreso?','Se pierden racha y minutos. Tus frases, rutinas y mezclas se mantienen.','Borrar',()=>{const old=S.log;S.log=[];save();renderProg();home();toast('Progreso borrado',()=>{S.log=old;save();renderProg();home()})});
 $('bkexp').onclick=()=>{const data=Object.assign({},S);delete data.lastBackup;const blob=new Blob([JSON.stringify({app:'sosiegate',fecha:new Date().toISOString(),datos:data},null,1)],{type:'application/json'});
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sosiegate-respaldo-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();S.lastBackup=Date.now();save();renderProg();home()};
+if(window.CL_MANT)window.CL_MANT.backup=()=>$('bkexp').click();
 $('bkimp').onclick=()=>$('bkfile').click();
 $('bkfile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(j.app!=='sosiegate'||!j.datos)throw 0;
   ask('¿Restaurar respaldo?','Reemplaza tus datos actuales por los del archivo. Se guarda una copia de lo actual por si quieres deshacer.','Restaurar',()=>{const prev=Object.assign({},S);S=Object.assign({},DEF,j.datos);S.lastBackup=Date.now();save();applyAll();toast('Respaldo restaurado',()=>{S=prev;save();applyAll()})})}catch(er){modal('<p>Ese archivo no es un respaldo de Sosiégate.</p>')}};r.readAsText(f)};
