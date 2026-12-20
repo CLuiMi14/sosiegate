@@ -44,6 +44,12 @@ input[type=number],input[type=text],textarea,select{background:var(--inp);color:
 .srow .sq .e{font-size:26px}
 .big{font-size:54px;text-align:center;font-variant-numeric:tabular-nums;margin:8px 0}
 .circ{width:210px;height:210px;border-radius:50%;margin:16px auto;background:radial-gradient(circle at 40% 35%,var(--c1),var(--c2));display:flex;align-items:center;justify-content:center;color:var(--ctx);font-weight:700;font-size:20px;transition:transform 4s ease-in-out;transform:scale(.55)}
+#v-respirar .circ{width:150px;height:150px;margin:6px auto;font-size:18px}
+#v-respirar .big{font-size:34px;margin:0 0 4px}
+#v-respirar .card{padding:8px 10px;margin-bottom:8px}
+#v-respirar .row{gap:6px}
+#v-respirar .chip{padding:5px 11px;font-size:13px}
+#v-respirar input[type=number]{padding:5px}
 .phrase{font-size:21px;line-height:1.35;text-align:center;padding:26px 12px;font-family:Georgia,serif;color:var(--warm)}
 .bars{display:flex;gap:8px;align-items:flex-end;height:110px}
 .bars div{flex:1;text-align:center;font-size:11px;color:var(--mut)}
@@ -120,8 +126,7 @@ input[type=number],input[type=text],textarea,select{background:var(--inp);color:
  </section>
 
  <section class="view" id="v-respirar">
-  <h2>Respirar</h2>
-  <div class="card"><b>Cómo se usa</b><div class="mut">Inhala cuando suene la campana aguda. Exhala cuando suene la campana grave. Con la pantalla apagada, solo escuchas.</div></div>
+  <div class="mut" style="margin-bottom:6px">Campana aguda: inhala · campana grave: exhala. Con la pantalla apagada solo escuchas.</div>
   <div class="row" id="pats"></div>
   <div class="circ" id="circ"><span id="cphase">Listo</span></div>
   <div class="big" id="ccount">–</div>
@@ -131,7 +136,6 @@ input[type=number],input[type=text],textarea,select{background:var(--inp);color:
     <input type="number" id="p0" min="0" max="20"><input type="number" id="p1" min="0" max="20"><input type="number" id="p2" min="0" max="20"><input type="number" id="p3" min="0" max="20">
    </div>
    <div class="row" style="margin-top:8px"><span>Guía:</span><button class="chip on" data-g="campana">Solo campanas</button><button class="chip" data-g="voz">Voz guiada</button><button class="chip" data-g="ambas">Ambas</button></div>
-   <div class="mut" style="margin-top:4px">La voz depende del teléfono y solo suena con la pantalla encendida.</div>
   </div>
   <div class="row"><button class="btn" id="bstart" style="flex:1">Comenzar</button></div>
  </section>
@@ -223,7 +227,7 @@ const titles={sonidos:'Sonidos',respirar:'Respirar',meditar:'Meditar',elongar:'E
 const infos={
  home:'<li>Elige una actividad. Todo funciona sin internet.</li><li>Tu racha cuenta los días con al menos un minuto de uso.</li><li>Los datos quedan solo en este teléfono: haz respaldos.</li>',
  sonidos:'<li>Toca un sonido para activarlo y mueve su barra de volumen.</li><li>Puedes mezclar varios y guardar tu mezcla.</li><li>Sube tus audios: quedan guardados en el teléfono.</li><li>El temporizador apaga todo bajando el volumen.</li>',
- respirar:'<li>Campana aguda: inhala. Campana grave: exhala.</li><li>Cambia los segundos de cada fase si quieres.</li><li>La voz guiada usa la voz del teléfono.</li>',
+ respirar:'<li>Campana aguda: inhala. Campana grave: exhala.</li><li>Cambia los segundos de cada fase si quieres.</li><li>La voz guiada usa la voz del teléfono y solo suena con la pantalla encendida.</li>',
  meditar:'<li>Elige los minutos. Una campana marca el inicio y otra el final.</li><li>Puedes dejar tus sonidos de fondo.</li>',
  elongar:'<li>Elige una rutina y pulsa Comenzar.</li><li>Con Editar puedes cambiar pasos, tiempos y crear rutinas.</li>',
  frases:'<li>Pulsa Otra frase. Guarda tus favoritas con ♡.</li><li>Agrega y borra tus propias frases.</li>',
